@@ -1,0 +1,363 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Security Primitives ----------
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isVerifiedOwner(ownerId) {
+      return isVerified() && request.auth.uid == ownerId;
+    }
+
+    function hasWorkspaceParent(ownerId) {
+      return exists(/databases/$(database)/documents/workspaces/$(ownerId))
+        && get(/databases/$(database)/documents/workspaces/$(ownerId)).data.ownerId == request.auth.uid;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data)
+        || data[field] == null
+        || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidNonNegativeNumber(val) {
+      return (val is int || val is float) && val >= 0;
+    }
+
+    function isValidRailSpec(spec) {
+      return spec is map
+        && spec.keys().hasAll(['label', 'costPerMeter', 'sellPerMeter'])
+        && spec.keys().hasOnly(['label', 'costPerMeter', 'sellPerMeter'])
+        && spec.label is string && spec.label.size() <= 100
+        && isValidNonNegativeNumber(spec.costPerMeter)
+        && isValidNonNegativeNumber(spec.sellPerMeter);
+    }
+
+    // ---------- Validation Blueprints ----------
+    function isValidWorkspaceMeta(data, ownerId) {
+      return data.ownerId is string
+        && data.ownerId == ownerId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.displayName is string
+        && data.displayName.size() <= 120
+        && (data.schemaVersion is int || data.schemaVersion is float)
+        && data.schemaVersion >= 1
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkspaceSettings(data, ownerId) {
+      return data.ownerId is string
+        && data.ownerId == ownerId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && (data.version is int || data.version is float) && data.version >= 1
+        && data.businessName is string && data.businessName.size() <= 120
+        && data.tagline is string && data.tagline.size() <= 200
+        && data.phone is string && data.phone.size() <= 40
+        && data.address is string && data.address.size() <= 300
+        && data.bankInfo is string && data.bankInfo.size() <= 200
+        && data.quoteTerms is string && data.quoteTerms.size() <= 1000
+        && data.warrantyNote is string && data.warrantyNote.size() <= 500
+        && isValidNonNegativeNumber(data.defaultPleatRatio)
+        && isValidNonNegativeNumber(data.minBlindsM2)
+        && isValidNonNegativeNumber(data.sewingSellPerMeter)
+        && isValidNonNegativeNumber(data.sewingCostPerMeter)
+        && isValidNonNegativeNumber(data.installFeePerUnit)
+        && isValidNonNegativeNumber(data.installCostPerUnit)
+        && isValidNonNegativeNumber(data.boxCoverPricePerMeter)
+        && isValidNonNegativeNumber(data.boxCoverCostPerMeter)
+        && isValidNonNegativeNumber(data.taxPercent)
+        && data.taxPercent <= 100
+        && data.railPrices is map
+        && data.railPrices.keys().hasAll(['soka', 'minimalis', 'heavy_duty'])
+        && data.railPrices.keys().hasOnly(['soka', 'minimalis', 'heavy_duty'])
+        && isValidRailSpec(data.railPrices.soka)
+        && isValidRailSpec(data.railPrices.minimalis)
+        && isValidRailSpec(data.railPrices.heavy_duty)
+        && isValidNonNegativeNumber(data.rollerDealerDiscountPct) && data.rollerDealerDiscountPct <= 100
+        && isValidNonNegativeNumber(data.rollerClientDiscountPct) && data.rollerClientDiscountPct <= 100
+        && isValidNonNegativeNumber(data.rollerMotorizedClientDiscountPct) && data.rollerMotorizedClientDiscountPct <= 100
+        && isValidNonNegativeNumber(data.rollerInstallRatePerM2)
+        && isValidNonNegativeNumber(data.rollerInstallMinM2)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCatalogItem(data, ownerId, itemId) {
+      return data.ownerId is string
+        && data.ownerId == ownerId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.id is string
+        && data.id == itemId
+        && isValidId(data.id)
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.category is string
+        && data.category in ['gorden', 'vitrase', 'roller', 'zebra', 'vertical', 'wooden', 'venetian']
+        && data.unit is string && data.unit in ['meter', 'm2']
+        && (!('fabricWidthCm' in data) || data.fabricWidthCm == null || isValidNonNegativeNumber(data.fabricWidthCm))
+        && isValidNonNegativeNumber(data.costPrice)
+        && isValidNonNegativeNumber(data.sellPrice)
+        && data.colorHex is string && data.colorHex.size() <= 20
+        && data.opacityLevel is string
+        && data.opacityLevel in ['Blackout', 'Dimout', 'Semi-Sheer', 'Sheer', 'Sunscreen', 'Solid']
+        && isValidOptionalString(data, 'imageUrl', 500)
+        && data.inStock is bool
+        && isValidOptionalString(data, 'notes', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProjectOrder(data, ownerId, projectId) {
+      return data.ownerId is string
+        && data.ownerId == ownerId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.id is string
+        && data.id == projectId
+        && isValidId(data.id)
+        && data.code is string && data.code.size() >= 1 && data.code.size() <= 64
+        && data.clientName is string && data.clientName.size() >= 1 && data.clientName.size() <= 160
+        && data.clientPhone is string && data.clientPhone.size() <= 40
+        && data.address is string && data.address.size() <= 300
+        && data.surveyDate is string && data.surveyDate.size() <= 32
+        && isValidOptionalString(data, 'installDate', 32)
+        && data.status is string
+        && data.status in ['survei', 'penawaran', 'dp', 'produksi', 'pasang', 'lunas']
+        && data.windows is list
+        && data.windows.size() <= 100
+        && (data.windows.size() == 0 || data.windows[0] is map)
+        && data.discountType is string && data.discountType in ['percent', 'nominal']
+        && isValidNonNegativeNumber(data.discountValue)
+        && isValidNonNegativeNumber(data.transportFee)
+        && data.includeTax is bool
+        && isValidNonNegativeNumber(data.dpPaid)
+        && data.notes is string && data.notes.size() <= 1000
+        && data.clientCreatedAt is string && data.clientCreatedAt.size() <= 40
+        && data.clientUpdatedAt is string && data.clientUpdatedAt.size() <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------- Workspace Root ----------
+    match /workspaces/{ownerId} {
+      allow get: if isValidId(ownerId)
+        && isOwner(ownerId)
+        && (resource == null || existing().ownerId == request.auth.uid);
+
+      allow create: if isValidId(ownerId)
+        && isVerifiedOwner(ownerId)
+        && isValidWorkspaceMeta(incoming(), ownerId)
+        && incoming().keys().hasAll(['ownerId', 'displayName', 'schemaVersion', 'createdAt', 'updatedAt'])
+        && incoming().keys().hasOnly(['ownerId', 'displayName', 'schemaVersion', 'createdAt', 'updatedAt'])
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(ownerId)
+        && isVerifiedOwner(ownerId)
+        && isValidWorkspaceMeta(incoming(), ownerId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'schemaVersion', 'updatedAt']);
+
+      allow delete: if isValidId(ownerId)
+        && isVerifiedOwner(ownerId)
+        && existing().ownerId == request.auth.uid;
+
+      // ---------- Workspace Settings Subcollection ----------
+      match /settings/{settingsId} {
+        allow get: if isValidId(ownerId)
+          && isValidId(settingsId)
+          && settingsId == 'main'
+          && isOwner(ownerId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow create: if isValidId(ownerId)
+          && isValidId(settingsId)
+          && settingsId == 'main'
+          && isVerifiedOwner(ownerId)
+          && isValidWorkspaceSettings(incoming(), ownerId)
+          && incoming().keys().hasAll([
+            'ownerId', 'version', 'businessName', 'tagline', 'phone', 'address',
+            'bankInfo', 'quoteTerms', 'warrantyNote', 'defaultPleatRatio', 'minBlindsM2',
+            'sewingSellPerMeter', 'sewingCostPerMeter', 'installFeePerUnit', 'installCostPerUnit',
+            'boxCoverPricePerMeter', 'boxCoverCostPerMeter', 'taxPercent', 'railPrices',
+            'rollerDealerDiscountPct', 'rollerClientDiscountPct', 'rollerMotorizedClientDiscountPct',
+            'rollerInstallRatePerM2', 'rollerInstallMinM2', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'version', 'businessName', 'tagline', 'phone', 'address',
+            'bankInfo', 'quoteTerms', 'warrantyNote', 'defaultPleatRatio', 'minBlindsM2',
+            'sewingSellPerMeter', 'sewingCostPerMeter', 'installFeePerUnit', 'installCostPerUnit',
+            'boxCoverPricePerMeter', 'boxCoverCostPerMeter', 'taxPercent', 'railPrices',
+            'rollerDealerDiscountPct', 'rollerClientDiscountPct', 'rollerMotorizedClientDiscountPct',
+            'rollerInstallRatePerM2', 'rollerInstallMinM2', 'createdAt', 'updatedAt'
+          ])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasWorkspaceParent(ownerId);
+
+        allow update: if isValidId(ownerId)
+          && isValidId(settingsId)
+          && settingsId == 'main'
+          && isVerifiedOwner(ownerId)
+          && isValidWorkspaceSettings(incoming(), ownerId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'version', 'businessName', 'tagline', 'phone', 'address', 'bankInfo',
+            'quoteTerms', 'warrantyNote', 'defaultPleatRatio', 'minBlindsM2',
+            'sewingSellPerMeter', 'sewingCostPerMeter', 'installFeePerUnit', 'installCostPerUnit',
+            'boxCoverPricePerMeter', 'boxCoverCostPerMeter', 'taxPercent', 'railPrices',
+            'rollerDealerDiscountPct', 'rollerClientDiscountPct', 'rollerMotorizedClientDiscountPct',
+            'rollerInstallRatePerM2', 'rollerInstallMinM2', 'updatedAt'
+          ])
+          && hasWorkspaceParent(ownerId);
+
+        allow delete: if isValidId(ownerId)
+          && isValidId(settingsId)
+          && settingsId == 'main'
+          && isVerifiedOwner(ownerId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // ---------- Catalog Subcollection ----------
+      match /catalog/{itemId} {
+        allow get: if isValidId(ownerId)
+          && isValidId(itemId)
+          && isOwner(ownerId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isValidId(ownerId)
+          && isOwner(ownerId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(ownerId)
+          && isValidId(itemId)
+          && isVerifiedOwner(ownerId)
+          && isValidCatalogItem(incoming(), ownerId, itemId)
+          && incoming().keys().hasAll([
+            'ownerId', 'id', 'code', 'name', 'category', 'unit',
+            'costPrice', 'sellPrice', 'colorHex', 'opacityLevel', 'inStock',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'id', 'code', 'name', 'category', 'unit', 'fabricWidthCm',
+            'costPrice', 'sellPrice', 'colorHex', 'opacityLevel', 'imageUrl',
+            'inStock', 'notes', 'createdAt', 'updatedAt'
+          ])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasWorkspaceParent(ownerId);
+
+        allow update: if isValidId(ownerId)
+          && isValidId(itemId)
+          && isVerifiedOwner(ownerId)
+          && isValidCatalogItem(incoming(), ownerId, itemId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'name', 'category', 'unit', 'fabricWidthCm',
+            'costPrice', 'sellPrice', 'colorHex', 'opacityLevel', 'imageUrl',
+            'inStock', 'notes', 'updatedAt'
+          ])
+          && hasWorkspaceParent(ownerId);
+
+        allow delete: if isValidId(ownerId)
+          && isValidId(itemId)
+          && isVerifiedOwner(ownerId)
+          && existing().ownerId == request.auth.uid;
+      }
+
+      // ---------- Projects Subcollection ----------
+      match /projects/{projectId} {
+        allow get: if isValidId(ownerId)
+          && isValidId(projectId)
+          && isOwner(ownerId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+
+        allow list: if isValidId(ownerId)
+          && isOwner(ownerId)
+          && existing().ownerId == request.auth.uid;
+
+        allow create: if isValidId(ownerId)
+          && isValidId(projectId)
+          && isVerifiedOwner(ownerId)
+          && isValidProjectOrder(incoming(), ownerId, projectId)
+          && incoming().keys().hasAll([
+            'ownerId', 'id', 'code', 'clientName', 'clientPhone', 'address',
+            'surveyDate', 'status', 'windows', 'discountType', 'discountValue',
+            'transportFee', 'includeTax', 'dpPaid', 'notes',
+            'clientCreatedAt', 'clientUpdatedAt', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'id', 'code', 'clientName', 'clientPhone', 'address',
+            'surveyDate', 'installDate', 'status', 'windows', 'discountType', 'discountValue',
+            'transportFee', 'includeTax', 'dpPaid', 'notes',
+            'clientCreatedAt', 'clientUpdatedAt', 'createdAt', 'updatedAt'
+          ])
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && hasWorkspaceParent(ownerId);
+
+        allow update: if isValidId(ownerId)
+          && isValidId(projectId)
+          && isVerifiedOwner(ownerId)
+          && isValidProjectOrder(incoming(), ownerId, projectId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().id == existing().id
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'code', 'clientName', 'clientPhone', 'address', 'surveyDate',
+            'installDate', 'status', 'windows', 'discountType', 'discountValue',
+            'transportFee', 'includeTax', 'dpPaid', 'notes',
+            'clientCreatedAt', 'clientUpdatedAt', 'updatedAt'
+          ])
+          && hasWorkspaceParent(ownerId);
+
+        allow delete: if isValidId(ownerId)
+          && isValidId(projectId)
+          && isVerifiedOwner(ownerId)
+          && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

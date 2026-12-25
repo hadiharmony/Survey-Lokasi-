@@ -1,0 +1,254 @@
+{
+  "entities": {
+    "WorkspaceMeta": {
+      "title": "WorkspaceMeta",
+      "description": "Root ownership metadata for a surveyor's UkurGorden cloud workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the workspace owner."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional display name of the workspace."
+        },
+        "schemaVersion": {
+          "type": "number",
+          "description": "Application schema version (>= 1)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when workspace was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when workspace was last updated."
+        }
+      },
+      "required": ["ownerId", "displayName", "schemaVersion", "createdAt", "updatedAt"]
+    },
+    "WorkspaceSettings": {
+      "title": "WorkspaceSettings",
+      "description": "Private business configuration and pricing defaults for a workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "number"
+        },
+        "businessName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "bankInfo": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "quoteTerms": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "warrantyNote": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "defaultPleatRatio": { "type": "number" },
+        "minBlindsM2": { "type": "number" },
+        "sewingSellPerMeter": { "type": "number" },
+        "sewingCostPerMeter": { "type": "number" },
+        "installFeePerUnit": { "type": "number" },
+        "installCostPerUnit": { "type": "number" },
+        "boxCoverPricePerMeter": { "type": "number" },
+        "boxCoverCostPerMeter": { "type": "number" },
+        "taxPercent": { "type": "number" },
+        "railPrices": { "type": "object" },
+        "rollerDealerDiscountPct": { "type": "number" },
+        "rollerClientDiscountPct": { "type": "number" },
+        "rollerMotorizedClientDiscountPct": { "type": "number" },
+        "rollerInstallRatePerM2": { "type": "number" },
+        "rollerInstallMinM2": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "version",
+        "businessName",
+        "tagline",
+        "phone",
+        "address",
+        "bankInfo",
+        "quoteTerms",
+        "warrantyNote",
+        "defaultPleatRatio",
+        "minBlindsM2",
+        "sewingSellPerMeter",
+        "sewingCostPerMeter",
+        "installFeePerUnit",
+        "installCostPerUnit",
+        "boxCoverPricePerMeter",
+        "boxCoverCostPerMeter",
+        "taxPercent",
+        "railPrices",
+        "rollerDealerDiscountPct",
+        "rollerClientDiscountPct",
+        "rollerMotorizedClientDiscountPct",
+        "rollerInstallRatePerM2",
+        "rollerInstallMinM2",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CatalogItemDoc": {
+      "title": "CatalogItemDoc",
+      "description": "Custom fabric or blind catalog entry owned by the workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 160 },
+        "category": {
+          "type": "string",
+          "enum": ["gorden", "vitrase", "roller", "zebra", "vertical", "wooden", "venetian"]
+        },
+        "unit": { "type": "string", "enum": ["meter", "m2"] },
+        "fabricWidthCm": { "type": "number" },
+        "costPrice": { "type": "number" },
+        "sellPrice": { "type": "number" },
+        "colorHex": { "type": "string", "maxLength": 20 },
+        "opacityLevel": {
+          "type": "string",
+          "enum": ["Blackout", "Dimout", "Semi-Sheer", "Sheer", "Sunscreen", "Solid"]
+        },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "inStock": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "code",
+        "name",
+        "category",
+        "unit",
+        "costPrice",
+        "sellPrice",
+        "colorHex",
+        "opacityLevel",
+        "inStock",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectOrderDoc": {
+      "title": "ProjectOrderDoc",
+      "description": "Private customer survey order containing client PII and up to 100 window measurement items.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": { "type": "string", "maxLength": 64 },
+        "clientName": { "type": "string", "maxLength": 160 },
+        "clientPhone": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "surveyDate": { "type": "string", "maxLength": 32 },
+        "installDate": { "type": "string", "maxLength": 32 },
+        "status": {
+          "type": "string",
+          "enum": ["survei", "penawaran", "dp", "produksi", "pasang", "lunas"]
+        },
+        "windows": { "type": "array" },
+        "discountType": { "type": "string", "enum": ["percent", "nominal"] },
+        "discountValue": { "type": "number" },
+        "transportFee": { "type": "number" },
+        "includeTax": { "type": "boolean" },
+        "dpPaid": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "clientCreatedAt": { "type": "string", "maxLength": 40 },
+        "clientUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "id",
+        "code",
+        "clientName",
+        "clientPhone",
+        "address",
+        "surveyDate",
+        "status",
+        "windows",
+        "discountType",
+        "discountValue",
+        "transportFee",
+        "includeTax",
+        "dpPaid",
+        "notes",
+        "clientCreatedAt",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workspaces/{ownerId}": {
+      "schema": { "$ref": "#/entities/WorkspaceMeta" },
+      "description": "Root document for a user's private UkurGorden cloud workspace."
+    },
+    "/workspaces/{ownerId}/settings/{settingsId}": {
+      "schema": { "$ref": "#/entities/WorkspaceSettings" },
+      "description": "Business settings document (doc ID 'main')."
+    },
+    "/workspaces/{ownerId}/catalog/{itemId}": {
+      "schema": { "$ref": "#/entities/CatalogItemDoc" },
+      "description": "Catalog items belonging to the workspace owner."
+    },
+    "/workspaces/{ownerId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectOrderDoc" },
+      "description": "Survey projects and window items belonging to the workspace owner."
+    }
+  }
+}
