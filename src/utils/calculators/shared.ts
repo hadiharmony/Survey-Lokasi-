@@ -100,6 +100,8 @@ export function calculateWindowItem(input: {
   includeSheer: boolean;
   sheerProduct?: CatalogItem;
   includeBoxCover: boolean;
+  includeHook?: boolean;
+  includeTassel?: boolean;
   includeInstall: boolean;
   settings: BusinessSettings;
 }): CalculationResult {
@@ -117,22 +119,25 @@ export function calculateWindowItem(input: {
   const bracketsCount = Math.max(2, Math.ceil(wM) + 1) * qty;
 
   if (isCurtain) {
+    const seamAllowanceCm = 30; // Kampuh / lipatan atas-bawah dan samping kiri-kanan
+    const seamAllowanceM = seamAllowanceCm / 100;
     const fabricWidth = input.product.fabricWidthCm || 280;
     const pleat = Math.max(1.5, Number(input.pleatRatio) || 2.0);
     let mainMetersPerUnit = 0;
 
     if (fabricWidth >= 260) {
-      // Kain lebar besar (280 cm) dipakai menyamping
-      if (hCm <= fabricWidth) {
-        mainMetersPerUnit = wM * pleat;
-      } else {
-        const extraPanels = Math.ceil(hCm / fabricWidth);
-        mainMetersPerUnit = wM * pleat * extraPanels;
-      }
+      // Kain lebar besar (280 cm) dipakai menyamping + kampuh lebar 30 cm & cek tinggi + 30 cm
+      const extraPanels =
+        hCm + seamAllowanceCm <= fabricWidth
+          ? 1
+          : Math.ceil((hCm + seamAllowanceCm) / fabricWidth);
+      mainMetersPerUnit = (wM * pleat + seamAllowanceM) * extraPanels;
     } else {
-      // Kain standar (140 cm) dihitung per panel tinggi + kampuh 25cm
-      const panelCount = Math.ceil((wCm * pleat) / Math.max(120, fabricWidth - 5));
-      mainMetersPerUnit = panelCount * ((hCm + 25) / 100);
+      // Kain standar (140 cm) dihitung per panel + kampuh lebar 30 cm & tinggi 30 cm
+      const panelCount = Math.ceil(
+        (wCm * pleat + seamAllowanceCm) / Math.max(120, fabricWidth - 5)
+      );
+      mainMetersPerUnit = panelCount * ((hCm + seamAllowanceCm) / 100);
     }
 
     const fabricMetersMain = Math.ceil(mainMetersPerUnit * qty * 10) / 10;
@@ -170,8 +175,12 @@ export function calculateWindowItem(input: {
       const sheerPleat = 2.0;
       const sheerPerUnit =
         sheerWidth >= 260
-          ? wM * sheerPleat * (hCm <= sheerWidth ? 1 : Math.ceil(hCm / sheerWidth))
-          : Math.ceil((wCm * sheerPleat) / Math.max(120, sheerWidth - 5)) * ((hCm + 25) / 100);
+          ? (wM * sheerPleat + seamAllowanceM) *
+            (hCm + seamAllowanceCm <= sheerWidth
+              ? 1
+              : Math.ceil((hCm + seamAllowanceCm) / sheerWidth))
+          : Math.ceil((wCm * sheerPleat + seamAllowanceCm) / Math.max(120, sheerWidth - 5)) *
+            ((hCm + seamAllowanceCm) / 100);
       fabricMetersSheer = Math.ceil(sheerPerUnit * qty * 10) / 10;
       railMetersSheer = Math.ceil(Math.max(1, wM) * qty * 10) / 10;
       const sheerRailSpec = input.settings.railPrices.minimalis || input.settings.railPrices.soka;
@@ -187,12 +196,29 @@ export function calculateWindowItem(input: {
       sewingCostSheer = Math.round(fabricMetersSheer * input.settings.sewingCostPerMeter * 0.85);
     }
 
+    // Optional Hook & Tassel (per pasang / unit jendela)
+    let addonsSell = 0;
+    let addonsCost = 0;
+    const addonLabels: string[] = [];
+    if (input.includeHook) {
+      addonsSell += Math.round((input.settings.hookSellPerPair || 0) * qty);
+      addonsCost += Math.round((input.settings.hookCostPerPair || 0) * qty);
+      addonLabels.push(`Hook ${qty} psg`);
+    }
+    if (input.includeTassel) {
+      addonsSell += Math.round((input.settings.tasselSellPerPair || 0) * qty);
+      addonsCost += Math.round((input.settings.tasselCostPerPair || 0) * qty);
+      addonLabels.push(`Tassel ${qty} psg`);
+    }
+    const addonsLabel = addonLabels.length > 0 ? addonLabels.join(' + ') : undefined;
+
     const sewingSell = sewingSellMain + sewingSellSheer;
     const sewingCost = sewingCostMain + sewingCostSheer;
 
     const parts = [`Kain ${formatNumber(fabricMetersMain, 1)} m`];
     if (fabricMetersSheer > 0) parts.push(`Vitrase ${formatNumber(fabricMetersSheer, 1)} m`);
     if (railMetersMain > 0) parts.push(`Rel ${formatNumber(railMetersMain, 1)} m`);
+    if (addonLabels.length > 0) parts.push(...addonLabels);
 
     return finalizeResult({
       actualAreaM2,
@@ -211,6 +237,9 @@ export function calculateWindowItem(input: {
       railCost,
       sewingSell,
       sewingCost,
+      addonsSell,
+      addonsCost,
+      addonsLabel,
       installSell,
       installCost,
       breakdownText: parts.join(' · '),

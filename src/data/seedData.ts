@@ -19,6 +19,10 @@ export const DEFAULT_SETTINGS: BusinessSettings = {
   installCostPerUnit: 45000,
   boxCoverPricePerMeter: 120000,
   boxCoverCostPerMeter: 75000,
+  hookSellPerPair: 35000,
+  hookCostPerPair: 18000,
+  tasselSellPerPair: 65000,
+  tasselCostPerPair: 35000,
   taxPercent: 11,
   railPrices: {
     soka: {

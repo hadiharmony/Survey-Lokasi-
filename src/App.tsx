@@ -66,6 +66,8 @@ function createInitialDraft(catalog: CatalogItem[], defaultPleat: number): Calcu
     includeSheer: Boolean(firstSheer),
     sheerProductId: firstSheer?.id || '',
     includeBoxCover: false,
+    includeHook: false,
+    includeTassel: false,
     includeInstall: true,
     useRollerMatrix: false,
     isRollerOutdoor: false,
@@ -378,6 +380,8 @@ export default function App() {
       sheerProductId:
         w.sheerProductId || data.catalog.find((c) => c.category === 'vitrase')?.id || '',
       includeBoxCover: w.includeBoxCover,
+      includeHook: Boolean(w.includeHook),
+      includeTassel: Boolean(w.includeTassel),
       includeInstall: w.includeInstall,
       useRollerMatrix: Boolean(w.useRollerMatrix),
       isRollerOutdoor: Boolean(w.isRollerOutdoor),

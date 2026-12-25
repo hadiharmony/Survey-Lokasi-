@@ -383,6 +383,8 @@ export interface WindowItem {
   sheerProductId?: string;
   sheerProductNameSnapshot?: string;
   includeBoxCover: boolean;
+  includeHook?: boolean;
+  includeTassel?: boolean;
   includeInstall: boolean;
   // Roller Matrix metadata
   useRollerMatrix?: boolean;
@@ -562,6 +564,10 @@ export interface BusinessSettings {
   installCostPerUnit: number;
   boxCoverPricePerMeter: number;
   boxCoverCostPerMeter: number;
+  hookSellPerPair: number;
+  hookCostPerPair: number;
+  tasselSellPerPair: number;
+  tasselCostPerPair: number;
   taxPercent: number;
   railPrices: Record<RailType, RailPriceSpec>;
   rollerDealerDiscountPct: number;

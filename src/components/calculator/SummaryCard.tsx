@@ -221,16 +221,16 @@ export function SummaryCard({
 
               {/* Optional internal cost & margin view */}
               {showCostMargin && (
-                <div className="pt-2.5 mt-2.5 border-t border-[#E2E5EC] flex items-center justify-between text-xs bg-[#F7F8FA] -mx-4 sm:-mx-5 px-4 sm:px-5 py-2.5">
+                <div className="pt-2.5 mt-2.5 border-t border-[#BFE0D4] flex items-center justify-between text-xs bg-[#E6F4EE] -mx-4 sm:-mx-5 px-4 sm:px-5 py-2.5">
                   <div>
-                    <span className="text-[#525B6B]">Modal: </span>
-                    <span className="font-mono font-medium text-[#141921] tabular-nums">
+                    <span className="text-[#1D4E42]">Modal: </span>
+                    <span className="font-mono font-semibold text-[#141921] tabular-nums">
                       {formatRupiah(calc.totalCost)}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[#525B6B]">Est. Laba: </span>
-                    <span className="font-mono font-semibold text-[#1E5C53] tabular-nums">
+                    <span className="text-[#1D4E42]">Est. Laba: </span>
+                    <span className="font-mono font-semibold text-[#155E4B] tabular-nums">
                       {formatRupiah(calc.estimatedProfit)} ({calc.marginPercent}%)
                     </span>
                   </div>

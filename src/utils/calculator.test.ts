@@ -68,7 +68,7 @@ describe('generateProjectCode', () => {
 });
 
 describe('calculateWindowItem', () => {
-  it('calculates wide-width (280cm) curtain sideways when height <= fabric width', () => {
+  it('calculates wide-width (280cm) curtain sideways with 30cm width & height seam allowance', () => {
     const result = calculateWindowItem({
       widthCm: 200,
       heightCm: 250,
@@ -84,19 +84,20 @@ describe('calculateWindowItem', () => {
       settings: DEFAULT_SETTINGS,
     });
 
-    expect(result.fabricMetersMain).toBe(4.0);
+    // 250 + 30 = 280 <= 280 (1 drop); (2.0 * 2.0 + 0.3) = 4.3 m
+    expect(result.fabricMetersMain).toBe(4.3);
     expect(result.railMetersMain).toBe(2.0);
-    expect(result.materialSell).toBe(4 * curtain280.sellPrice);
+    expect(result.materialSell).toBe(Math.round(4.3 * curtain280.sellPrice));
     expect(result.totalSell).toBe(
       result.materialSell + result.railSell + result.sewingSell + result.installSell
     );
     expect(result.estimatedProfit).toBe(result.totalSell - result.totalCost);
   });
 
-  it('doubles panels for wide-width (280cm) curtain when height exceeds 280cm', () => {
+  it('doubles panels for wide-width (280cm) curtain when height + 30cm exceeds 280cm', () => {
     const normal = calculateWindowItem({
       widthCm: 200,
-      heightCm: 260,
+      heightCm: 250,
       qty: 1,
       product: curtain280,
       pleatRatio: 2.0,
@@ -110,7 +111,7 @@ describe('calculateWindowItem', () => {
     });
     const tall = calculateWindowItem({
       widthCm: 200,
-      heightCm: 320,
+      heightCm: 260,
       qty: 1,
       product: curtain280,
       pleatRatio: 2.0,
@@ -126,7 +127,7 @@ describe('calculateWindowItem', () => {
     expect(tall.fabricMetersMain).toBe(normal.fabricMetersMain * 2);
   });
 
-  it('calculates standard-width (140cm) curtain per panel with 25cm seam allowance', () => {
+  it('calculates standard-width (140cm) curtain per panel with 30cm seam allowance and optional hook/tassel', () => {
     const narrowFabric = { ...curtain280, id: 'cat-140', fabricWidthCm: 140 };
     const result = calculateWindowItem({
       widthCm: 150,
@@ -140,15 +141,27 @@ describe('calculateWindowItem', () => {
       includeSheer: true,
       sheerProduct: sheer280,
       includeBoxCover: false,
+      includeHook: true,
+      includeTassel: true,
       includeInstall: false,
       settings: DEFAULT_SETTINGS,
     });
 
-    // ceil((150 * 2) / 135) = 3 panels; 3 * (200 + 25)/100 = 6.75 -> ceil to 0.1 = 6.8m
-    expect(result.fabricMetersMain).toBe(6.8);
-    expect(result.fabricMetersSheer).toBe(3.0);
+    // ceil((150 * 2 + 30) / 135) = 3 panels; 3 * (200 + 30)/100 = 6.9 m
+    expect(result.fabricMetersMain).toBe(6.9);
+    // sheer280: (1.5 * 2 + 0.3) = 3.3 m
+    expect(result.fabricMetersSheer).toBe(3.3);
     expect(result.sheerSell).toBeGreaterThan(0);
+    expect(result.addonsSell).toBe(
+      DEFAULT_SETTINGS.hookSellPerPair + DEFAULT_SETTINGS.tasselSellPerPair
+    );
+    expect(result.addonsCost).toBe(
+      DEFAULT_SETTINGS.hookCostPerPair + DEFAULT_SETTINGS.tasselCostPerPair
+    );
+    expect(result.addonsLabel).toBe('Hook 1 psg + Tassel 1 psg');
     expect(result.breakdownText).toContain('Vitrase');
+    expect(result.breakdownText).toContain('Hook 1 psg');
+    expect(result.breakdownText).toContain('Tassel 1 psg');
   });
 
   it('enforces minimum blinds area and supports box cover for roller/zebra', () => {

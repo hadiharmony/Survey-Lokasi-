@@ -97,7 +97,6 @@ import { WindowVisualizer } from "./WindowVisualizer";
 import {
   CalculatorDraft,
   CalculatorViewProps,
-  ROOM_PRESETS,
 } from "./calculator/types";
 import { InteriorMatrixForms } from "./calculator/InteriorMatrixForms";
 import { OutdoorMatrixForms } from "./calculator/OutdoorMatrixForms";
@@ -974,6 +973,8 @@ export function CalculatorView({
       includeSheer: draft.includeSheer,
       sheerProduct: selectedSheer,
       includeBoxCover: draft.includeBoxCover,
+      includeHook: Boolean(draft.includeHook),
+      includeTassel: Boolean(draft.includeTassel),
       includeInstall: draft.includeInstall,
       settings,
     });
@@ -1210,6 +1211,8 @@ export function CalculatorView({
         : isBoxAllowed
         ? draft.includeBoxCover
         : false,
+      includeHook: !isAnyMatrixMode && isCurtain ? Boolean(draft.includeHook) : false,
+      includeTassel: !isAnyMatrixMode && isCurtain ? Boolean(draft.includeTassel) : false,
       includeInstall: draft.includeInstall,
       useRollerMatrix: isRollerMode || isRollerOutdoorMode,
       isRollerOutdoor: isRollerOutdoorMode,
@@ -1382,7 +1385,7 @@ export function CalculatorView({
             {draft.editingWindowId ? 'Edit Ukuran Jendela' : 'Kalkulator & Survei'}
           </h1>
           <p className="text-sm text-[#525B6B] mt-0.5">
-            Hitung kebutuhan kain, rel, dan luas blinds otomatis langsung di lokasi survei.
+            Hitung gorden &amp; blinds otomatis di lokasi survei.
           </p>
         </div>
 
@@ -1390,7 +1393,11 @@ export function CalculatorView({
           <button
             type="button"
             onClick={() => setShowCostMargin((prev) => !prev)}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#525B6B] bg-white border border-[#E2E5EC] rounded-lg hover:text-[#141921] hover:border-[#CBD2DC] transition-colors whitespace-nowrap shrink-0"
+            className={`inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium border rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+              showCostMargin
+                ? 'bg-[#E6F4EE] border-[#98CFC0] text-[#155E4B]'
+                : 'text-[#525B6B] bg-white border-[#E2E5EC] hover:text-[#141921] hover:border-[#CBD2DC]'
+            }`}
           >
             {showCostMargin ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             {showCostMargin ? 'Sembunyikan Modal' : 'Mode Harga Modal'}
@@ -1512,22 +1519,6 @@ export function CalculatorView({
                 placeholder="Misal: Ruang Tamu Utama"
                 className="w-full px-3 py-2.5 text-sm bg-[#FAFBFC] border border-[#D4D8E1] rounded-lg focus:border-[#1E5C53] focus:bg-white focus:outline-none"
               />
-              <div className="flex flex-wrap gap-1.5 mt-2">
-                {ROOM_PRESETS.map((preset) => (
-                  <button
-                    key={preset}
-                    type="button"
-                    onClick={() => onChangeDraft({ roomName: preset })}
-                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md border transition-colors ${
-                      draft.roomName === preset
-                        ? 'border-[#1E5C53] bg-[#1E5C53]/8 text-[#1E5C53]'
-                        : 'border-[#E2E5EC] text-[#525B6B] hover:border-[#CBD2DC] hover:text-[#141921]'
-                    }`}
-                  >
-                    {preset}
-                  </button>
-                ))}
-              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3">

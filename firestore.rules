@@ -98,6 +98,10 @@ service cloud.firestore {
         && isValidNonNegativeNumber(data.installCostPerUnit)
         && isValidNonNegativeNumber(data.boxCoverPricePerMeter)
         && isValidNonNegativeNumber(data.boxCoverCostPerMeter)
+        && (!('hookSellPerPair' in data) || isValidNonNegativeNumber(data.hookSellPerPair))
+        && (!('hookCostPerPair' in data) || isValidNonNegativeNumber(data.hookCostPerPair))
+        && (!('tasselSellPerPair' in data) || isValidNonNegativeNumber(data.tasselSellPerPair))
+        && (!('tasselCostPerPair' in data) || isValidNonNegativeNumber(data.tasselCostPerPair))
         && isValidNonNegativeNumber(data.taxPercent)
         && data.taxPercent <= 100
         && data.railPrices is map
@@ -223,7 +227,9 @@ service cloud.firestore {
             'ownerId', 'version', 'businessName', 'tagline', 'phone', 'address',
             'bankInfo', 'quoteTerms', 'warrantyNote', 'defaultPleatRatio', 'minBlindsM2',
             'sewingSellPerMeter', 'sewingCostPerMeter', 'installFeePerUnit', 'installCostPerUnit',
-            'boxCoverPricePerMeter', 'boxCoverCostPerMeter', 'taxPercent', 'railPrices',
+            'boxCoverPricePerMeter', 'boxCoverCostPerMeter',
+            'hookSellPerPair', 'hookCostPerPair', 'tasselSellPerPair', 'tasselCostPerPair',
+            'taxPercent', 'railPrices',
             'rollerDealerDiscountPct', 'rollerClientDiscountPct', 'rollerMotorizedClientDiscountPct',
             'rollerInstallRatePerM2', 'rollerInstallMinM2', 'createdAt', 'updatedAt'
           ])
@@ -243,7 +249,9 @@ service cloud.firestore {
             'version', 'businessName', 'tagline', 'phone', 'address', 'bankInfo',
             'quoteTerms', 'warrantyNote', 'defaultPleatRatio', 'minBlindsM2',
             'sewingSellPerMeter', 'sewingCostPerMeter', 'installFeePerUnit', 'installCostPerUnit',
-            'boxCoverPricePerMeter', 'boxCoverCostPerMeter', 'taxPercent', 'railPrices',
+            'boxCoverPricePerMeter', 'boxCoverCostPerMeter',
+            'hookSellPerPair', 'hookCostPerPair', 'tasselSellPerPair', 'tasselCostPerPair',
+            'taxPercent', 'railPrices',
             'rollerDealerDiscountPct', 'rollerClientDiscountPct', 'rollerMotorizedClientDiscountPct',
             'rollerInstallRatePerM2', 'rollerInstallMinM2', 'updatedAt'
           ])

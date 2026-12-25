@@ -65,6 +65,8 @@ export interface CalculatorDraft {
   includeSheer: boolean;
   sheerProductId: string;
   includeBoxCover: boolean;
+  includeHook?: boolean;
+  includeTassel?: boolean;
   includeInstall: boolean;
   // SharpPoint Roller Matrix fields
   useRollerMatrix: boolean;
@@ -216,14 +218,3 @@ export interface CalculatorViewProps {
   onSaveWindow: (projectId: string, item: WindowItem, isEdit: boolean) => void;
   onOpenProject: (projectId: string) => void;
 }
-
-const ROOM_PRESETS = [
-  'Ruang Tamu',
-  'Kamar Utama',
-  'Kamar Anak',
-  'Ruang Kerja',
-  'Ruang Makan',
-  'Dapur',
-];
-
-export { ROOM_PRESETS };

@@ -2311,7 +2311,41 @@ export function OutdoorMatrixForms({
                           </span>
                         </label>
                       )}
+
+                      <label className="flex items-start gap-2.5 p-3 rounded-lg border border-[#E2E5EC] cursor-pointer hover:bg-[#FAFBFC]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.includeHook)}
+                          onChange={(e) => onChangeDraft({ includeHook: e.target.checked })}
+                          className="mt-0.5 accent-[#1E5C53] w-4 h-4"
+                        />
+                        <span className="text-xs">
+                          <span className="font-semibold text-[#141921] block">Hook Gorden</span>
+                          <span className="text-[#525B6B] tabular-nums">
+                            Cantolan tali ({formatRupiah(settings.hookSellPerPair)}/psg)
+                          </span>
+                        </span>
+                      </label>
+
+                      <label className="flex items-start gap-2.5 p-3 rounded-lg border border-[#E2E5EC] cursor-pointer hover:bg-[#FAFBFC]">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(draft.includeTassel)}
+                          onChange={(e) => onChangeDraft({ includeTassel: e.target.checked })}
+                          className="mt-0.5 accent-[#1E5C53] w-4 h-4"
+                        />
+                        <span className="text-xs">
+                          <span className="font-semibold text-[#141921] block">Tassel (Tali Ikat)</span>
+                          <span className="text-[#525B6B] tabular-nums">
+                            Tali rumbai gorden ({formatRupiah(settings.tasselSellPerPair)}/psg)
+                          </span>
+                        </span>
+                      </label>
                     </div>
+
+                    <p className="text-[11px] text-[#525B6B]">
+                      Perhitungan kain sudah termasuk tambahan kampuh/lipatan ±30 cm (lebar &amp; tinggi).
+                    </p>
 
                     {draft.includeRail && (
                       <div>

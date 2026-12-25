@@ -251,6 +251,69 @@ export function SettingsView({
             })}
           </div>
         </div>
+
+        {/* Curtain accessories: Hook & Tassel prices */}
+        <div className="pt-3 border-t border-[#E2E5EC]">
+          <h3 className="text-xs font-semibold text-[#141921] mb-2.5">
+            Harga Aksesori Gorden (per pasang)
+          </h3>
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center text-xs">
+              <span className="font-medium text-[#334155]">Hook Gorden</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[#525B6B] w-11 shrink-0">Modal</span>
+                <input
+                  type="number"
+                  step={1000}
+                  value={settings.hookCostPerPair}
+                  onChange={(e) =>
+                    onUpdateSettings({ hookCostPerPair: Math.max(0, Number(e.target.value)) })
+                  }
+                  className="w-full px-2.5 py-1.5 font-mono tabular-nums bg-[#FAFBFC] border border-[#D4D8E1] rounded-md"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[#525B6B] w-11 shrink-0">Jual</span>
+                <input
+                  type="number"
+                  step={1000}
+                  value={settings.hookSellPerPair}
+                  onChange={(e) =>
+                    onUpdateSettings({ hookSellPerPair: Math.max(0, Number(e.target.value)) })
+                  }
+                  className="w-full px-2.5 py-1.5 font-mono tabular-nums bg-[#FAFBFC] border border-[#D4D8E1] rounded-md"
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center text-xs">
+              <span className="font-medium text-[#334155]">Tassel (Tali Ikat)</span>
+              <div className="flex items-center gap-2">
+                <span className="text-[#525B6B] w-11 shrink-0">Modal</span>
+                <input
+                  type="number"
+                  step={1000}
+                  value={settings.tasselCostPerPair}
+                  onChange={(e) =>
+                    onUpdateSettings({ tasselCostPerPair: Math.max(0, Number(e.target.value)) })
+                  }
+                  className="w-full px-2.5 py-1.5 font-mono tabular-nums bg-[#FAFBFC] border border-[#D4D8E1] rounded-md"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[#525B6B] w-11 shrink-0">Jual</span>
+                <input
+                  type="number"
+                  step={1000}
+                  value={settings.tasselSellPerPair}
+                  onChange={(e) =>
+                    onUpdateSettings({ tasselSellPerPair: Math.max(0, Number(e.target.value)) })
+                  }
+                  className="w-full px-2.5 py-1.5 font-mono tabular-nums bg-[#FAFBFC] border border-[#D4D8E1] rounded-md"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* SharpPoint Roller Blinds Matrix Discounts */}

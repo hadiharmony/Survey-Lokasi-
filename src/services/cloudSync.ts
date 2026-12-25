@@ -104,6 +104,10 @@ function buildSettingsPayload(
     installCostPerUnit: clampNum(settings.installCostPerUnit, DEFAULT_SETTINGS.installCostPerUnit),
     boxCoverPricePerMeter: clampNum(settings.boxCoverPricePerMeter, DEFAULT_SETTINGS.boxCoverPricePerMeter),
     boxCoverCostPerMeter: clampNum(settings.boxCoverCostPerMeter, DEFAULT_SETTINGS.boxCoverCostPerMeter),
+    hookSellPerPair: clampNum(settings.hookSellPerPair, DEFAULT_SETTINGS.hookSellPerPair),
+    hookCostPerPair: clampNum(settings.hookCostPerPair, DEFAULT_SETTINGS.hookCostPerPair),
+    tasselSellPerPair: clampNum(settings.tasselSellPerPair, DEFAULT_SETTINGS.tasselSellPerPair),
+    tasselCostPerPair: clampNum(settings.tasselCostPerPair, DEFAULT_SETTINGS.tasselCostPerPair),
     taxPercent: clampNum(settings.taxPercent, DEFAULT_SETTINGS.taxPercent, 100),
     railPrices: {
       soka: {
@@ -317,6 +321,10 @@ export async function pullCloudState(uid: string): Promise<PullCloudResult> {
       installCostPerUnit: clampNum(settingsRaw.installCostPerUnit, DEFAULT_SETTINGS.installCostPerUnit),
       boxCoverPricePerMeter: clampNum(settingsRaw.boxCoverPricePerMeter, DEFAULT_SETTINGS.boxCoverPricePerMeter),
       boxCoverCostPerMeter: clampNum(settingsRaw.boxCoverCostPerMeter, DEFAULT_SETTINGS.boxCoverCostPerMeter),
+      hookSellPerPair: clampNum(settingsRaw.hookSellPerPair, DEFAULT_SETTINGS.hookSellPerPair),
+      hookCostPerPair: clampNum(settingsRaw.hookCostPerPair, DEFAULT_SETTINGS.hookCostPerPair),
+      tasselSellPerPair: clampNum(settingsRaw.tasselSellPerPair, DEFAULT_SETTINGS.tasselSellPerPair),
+      tasselCostPerPair: clampNum(settingsRaw.tasselCostPerPair, DEFAULT_SETTINGS.tasselCostPerPair),
       taxPercent: clampNum(settingsRaw.taxPercent, DEFAULT_SETTINGS.taxPercent, 100),
       railPrices: {
         soka: { ...DEFAULT_SETTINGS.railPrices.soka, ...(settingsRaw.railPrices?.soka || {}) },
