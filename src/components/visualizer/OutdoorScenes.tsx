@@ -39,9 +39,9 @@ export function KanopiScene({
 }: KanopiSceneProps) {
   return (
     <>
-          /* Dedicated SharpPoint Kanopi Lipat & Permanen Architectural SVG Scene */
+          {/* Dedicated SharpPoint Kanopi Lipat & Permanen Architectural SVG Scene */}
           <svg
-            viewBox={`0 0 ${canvasW} ${canvasH}`}
+            viewBox="52 38 316 238"
             className="w-full h-auto block"
             style={{ filter: `brightness(${wallAmbient})` }}
             role="img"
@@ -411,9 +411,9 @@ export function AwningScene({
 }: AwningSceneProps) {
   return (
     <>
-          /* Dedicated Retractable Cafe/Terrace Awning Perspective SVG Scene */
+          {/* Dedicated Retractable Cafe/Terrace Awning Perspective SVG Scene */}
           <svg
-            viewBox={`0 0 ${canvasW} ${canvasH}`}
+            viewBox="28 14 364 262"
             className="w-full h-auto block"
             style={{ filter: `brightness(${wallAmbient})` }}
             role="img"
@@ -770,7 +770,7 @@ export function HnhScene({
 }: HnhSceneProps) {
   return (
     <>
-          /* Dedicated Hospital & Hotel Track (H&H) 3D Perspective Room Divider SVG Scene */
+          {/* Dedicated Hospital & Hotel Track (H&H) 3D Perspective Room Divider SVG Scene */}
           <svg
             viewBox={`0 0 ${canvasW} ${canvasH}`}
             className="w-full h-auto block"
@@ -786,10 +786,10 @@ export function HnhScene({
               const floorY = 248;
               const curBottomY = floorY - 10;
 
-              const fx1 = isU ? 82 : isL ? 72 : 52;
-              const fx2 = isU ? 338 : isL ? 302 : 368;
-              const bx1 = 128;
-              const bx2 = 292;
+              const fx1 = isU ? 66 : isL ? 56 : 36;
+              const fx2 = isU ? 354 : isL ? 318 : 384;
+              const bx1 = 118;
+              const bx2 = 302;
               const backY = trackY - 14;
 
               const drawRatio = Math.max(0.18, Math.min(1, 1 - openness / 100));
@@ -1028,9 +1028,9 @@ export function JipprollScene({
 }: JipprollSceneProps) {
   return (
     <>
-          /* Dedicated Jipproll Framed Roller Blinds SVG Scene (Top Cassette + Full Perimeter Frame) */
+          {/* Dedicated Jipproll Framed Roller Blinds SVG Scene (Top Cassette + Full Perimeter Frame) */}
           <svg
-            viewBox={`0 0 ${canvasW} ${canvasH}`}
+            viewBox="8 8 404 268"
             className="w-full h-auto block"
             style={{ filter: `brightness(${wallAmbient})` }}
             role="img"
@@ -1038,8 +1038,8 @@ export function JipprollScene({
           >
             {(() => {
               const aspect = Math.min(2.15, Math.max(0.85, safeW / Math.max(100, safeH)));
-              const maxFrameW = 318;
-              const maxFrameH = 192;
+              const maxFrameW = 344;
+              const maxFrameH = 212;
               let frameW = maxFrameW;
               let frameH = frameW / aspect;
               if (frameH > maxFrameH) {
@@ -1047,7 +1047,7 @@ export function JipprollScene({
                 frameW = frameH * aspect;
               }
               const fx = (canvasW - frameW) / 2;
-              const fy = 40 + (maxFrameH - frameH) / 2;
+              const fy = 30 + (maxFrameH - frameH) / 2;
 
               const is120 = activeJipprollModel === '120';
               const boxH = is120 ? 22 : 18;
@@ -1483,9 +1483,9 @@ export function SkylightScene({
 }: SkylightSceneProps) {
   return (
     <>
-          /* Dedicated Perspective Glass Roof / Skylight Atrium SVG Scene */
+          {/* Dedicated Perspective Glass Roof / Skylight Atrium SVG Scene */}
           <svg
-            viewBox={`0 0 ${canvasW} ${canvasH}`}
+            viewBox="12 16 396 266"
             className="w-full h-auto block"
             style={{ filter: `brightness(${wallAmbient})` }}
             role="img"
@@ -1799,7 +1799,7 @@ export function PvcStripScene({
 }: PvcStripSceneProps) {
   return (
     <>
-          /* Dedicated Cold Room / Refrigerated Storage Doorway SVG Scene */
+          {/* Dedicated Cold Room / Refrigerated Storage Doorway SVG Scene */}
           <svg
             viewBox={`0 0 ${canvasW} ${canvasH}`}
             className="w-full h-auto block"
@@ -1811,8 +1811,8 @@ export function PvcStripScene({
           >
             {(() => {
               const floorY = 236;
-              const maxDoorW = 240;
-              const maxDoorH = 186;
+              const maxDoorW = 286;
+              const maxDoorH = 200;
               const dRatio = safeW / safeH;
               let doorW = maxDoorW;
               let doorH = doorW / dRatio;

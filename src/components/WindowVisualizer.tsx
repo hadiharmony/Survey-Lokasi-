@@ -214,8 +214,8 @@ export function WindowVisualizer({
   // Scale window cleanly inside SVG canvas (viewBox 420 x 285)
   const canvasW = 420;
   const canvasH = 285;
-  const maxWinW = 250;
-  const maxWinH = 180;
+  const maxWinW = 306;
+  const maxWinH = 208;
   const ratio = safeW / safeH;
 
   let winW = maxWinW;
@@ -226,7 +226,7 @@ export function WindowVisualizer({
   }
 
   const winX = (canvasW - winW) / 2;
-  const winY = 48 + (maxWinH - winH) / 2;
+  const winY = 38 + (maxWinH - winH) / 2;
 
   const isCurtain = product.category === 'gorden' || product.category === 'vitrase';
   const coverPadX = mountType === 'outside' ? 14 : 0;
@@ -351,8 +351,8 @@ export function WindowVisualizer({
   }));
 
   return (
-    <div className="bg-white border border-[#E2E5EC] rounded-lg overflow-hidden">
-      <div className="px-4 py-3 border-b border-[#E2E5EC] flex flex-wrap items-center justify-between gap-2">
+    <div className="w-full bg-white border border-[#E2E5EC] rounded-lg overflow-hidden">
+      <div className="px-4 sm:px-5 py-3 border-b border-[#E2E5EC] flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-semibold text-[#141921]">
             {isKanopi
@@ -444,7 +444,7 @@ export function WindowVisualizer({
         </div>
       </div>
 
-      <div className="relative" style={{ backgroundColor: wallHex }}>
+      <div className="relative w-full" style={{ backgroundColor: wallHex }}>
         {isKanopi ? (
           <KanopiScene
             canvasW={canvasW}
@@ -611,7 +611,7 @@ export function WindowVisualizer({
       </div>
 
       {/* Controls footer: fabric color, wall swatches & openness */}
-      <div className="px-4 py-3 border-t border-[#E2E5EC] bg-[#FAFBFC] space-y-3">
+      <div className="px-4 sm:px-5 py-3.5 border-t border-[#E2E5EC] bg-[#FAFBFC] space-y-3">
         {/* Controls khusus Kanopi Lipat & Permanen */}
         {isKanopi ? (
           <div className="space-y-3">

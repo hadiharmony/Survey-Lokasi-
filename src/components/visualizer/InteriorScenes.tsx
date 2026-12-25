@@ -50,7 +50,7 @@ export function MonsoonOutdoorScene({
 }: MonsoonOutdoorSceneProps) {
   return (
     <>
-          /* Dedicated Outdoor Terrace / Patio Scene (Monsoon Clear PVC & Roller Outdoor Serge Ferrari) */
+          {/* Dedicated Outdoor Terrace / Patio Scene (Monsoon Clear PVC & Roller Outdoor Serge Ferrari) */}
           <svg
             viewBox={`0 0 ${canvasW} ${canvasH}`}
             className="w-full h-auto block"
@@ -82,8 +82,8 @@ export function MonsoonOutdoorScene({
                   : ['#9FC9E5', '#DCEEF8'];
 
               const deckTopY = 232;
-              const openMaxW = 280;
-              const openMaxH = 180;
+              const openMaxW = 316;
+              const openMaxH = 194;
               const oRatio = safeW / safeH;
               let openW = openMaxW;
               let openH = openW / oRatio;
@@ -764,10 +764,10 @@ export function MonsoonOutdoorScene({
                     </text>
                   </g>
                   <g fontFamily="IBM Plex Mono, monospace" fontSize="10" fill="#1E293B">
-                    <line x1={openX + openW + 18} y1={openY} x2={openX + openW + 18} y2={deckTopY} stroke="#334155" strokeWidth="1" />
-                    <line x1={openX + openW + 13} y1={openY} x2={openX + openW + 23} y2={openY} stroke="#334155" strokeWidth="1" />
-                    <line x1={openX + openW + 13} y1={deckTopY} x2={openX + openW + 23} y2={deckTopY} stroke="#334155" strokeWidth="1" />
-                    <text x={openX + openW + 24} y={openY + openH / 2 + 3} textAnchor="start" fontWeight="600">
+                    <line x1={openX + openW + 12} y1={openY} x2={openX + openW + 12} y2={deckTopY} stroke="#334155" strokeWidth="1" />
+                    <line x1={openX + openW + 8} y1={openY} x2={openX + openW + 16} y2={openY} stroke="#334155" strokeWidth="1" />
+                    <line x1={openX + openW + 8} y1={deckTopY} x2={openX + openW + 16} y2={deckTopY} stroke="#334155" strokeWidth="1" />
+                    <text x={openX + openW + 18} y={openY + openH / 2 + 3} textAnchor="start" fontWeight="600">
                       T {safeH}
                     </text>
                   </g>
@@ -882,10 +882,17 @@ export function InteriorScene({
   slatPalette,
   paletteShades,
 }: InteriorSceneProps) {
+  // Proportional zoom viewBox so both narrow portrait and wide windows fill the frame generously
+  const contentLeft = Math.max(0, covX - 18);
+  const contentRight = Math.min(canvasW, Math.max(covX + covW + 14, winX + winW + 58));
+  const contentW = contentRight - contentLeft;
+  const vbW = Math.max(288, Math.min(canvasW, contentW + 20));
+  const vbX = Math.max(0, Math.min(canvasW - vbW, (contentLeft + contentRight - vbW) / 2));
+
   return (
     <>
         <svg
-          viewBox={`0 0 ${canvasW} ${canvasH}`}
+          viewBox={`${vbX} 0 ${vbW} ${canvasH}`}
           className="w-full h-auto block"
           style={{ filter: `brightness(${wallAmbient})` }}
           role="img"
@@ -1710,26 +1717,26 @@ export function InteriorScene({
           {/* Architectural Dimension Callouts */}
           <g fontFamily="IBM Plex Mono, monospace" fontSize="10.5" fill="#334155">
             {/* Width line above */}
-            <line x1={winX} y1="22" x2={winX + winW} y2="22" stroke="#64748B" strokeWidth="1" />
-            <line x1={winX} y1="17" x2={winX} y2="27" stroke="#64748B" strokeWidth="1" />
-            <line x1={winX + winW} y1="17" x2={winX + winW} y2="27" stroke="#64748B" strokeWidth="1" />
-            <text x={winX + winW / 2} y="16" textAnchor="middle" fontWeight="600">
+            <line x1={winX} y1="14" x2={winX + winW} y2="14" stroke="#64748B" strokeWidth="1" />
+            <line x1={winX} y1="10" x2={winX} y2="18" stroke="#64748B" strokeWidth="1" />
+            <line x1={winX + winW} y1="10" x2={winX + winW} y2="18" stroke="#64748B" strokeWidth="1" />
+            <text x={winX + winW / 2} y="10" textAnchor="middle" fontWeight="600">
               L {safeW} cm
             </text>
 
             {/* Height line on right */}
             <line
-              x1={winX + winW + 24}
+              x1={winX + winW + 16}
               y1={winY}
-              x2={winX + winW + 24}
+              x2={winX + winW + 16}
               y2={winY + winH}
               stroke="#64748B"
               strokeWidth="1"
             />
-            <line x1={winX + winW + 19} y1={winY} x2={winX + winW + 29} y2={winY} stroke="#64748B" strokeWidth="1" />
-            <line x1={winX + winW + 19} y1={winY + winH} x2={winX + winW + 29} y2={winY + winH} stroke="#64748B" strokeWidth="1" />
+            <line x1={winX + winW + 12} y1={winY} x2={winX + winW + 20} y2={winY} stroke="#64748B" strokeWidth="1" />
+            <line x1={winX + winW + 12} y1={winY + winH} x2={winX + winW + 20} y2={winY + winH} stroke="#64748B" strokeWidth="1" />
             <text
-              x={winX + winW + 32}
+              x={winX + winW + 22}
               y={winY + winH / 2 + 4}
               textAnchor="start"
               fontWeight="600"
